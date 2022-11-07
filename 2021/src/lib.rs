@@ -37,8 +37,8 @@ pub fn get_puzzle(year: i32, day: i32) -> Result<String> {
     let req_url = format!("https://adventofcode.com/{}/day/{}/input", year, day);
     let resp = client.get(req_url).send()?.error_for_status()?.text()?;
 
-    fs::create_dir(".input/")?;
-    let mut new_input_file = fs::File::open(format!(".inputs/{}day{}.txt", year, day))?;
+    fs::create_dir_all(".inputs/")?;
+    let mut new_input_file = fs::File::create(format!(".inputs/{}day{}.txt", year, day))?;
 
     if resp.len() != new_input_file.write(resp.as_ref())? {
         panic!("Failed to complete writing the file.")

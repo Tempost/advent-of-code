@@ -1,5 +1,5 @@
 use anyhow::Result;
-use aoc_2021::get_puzzle;
+use puzzle_input::get_puzzle;
 
 #[derive(Debug)]
 struct Submarine {

@@ -1,5 +1,5 @@
 use anyhow::Result;
-use aoc_2021::get_puzzle;
+use puzzle_input::get_puzzle;
 
 const READING_WIDTH: usize = 12;
 

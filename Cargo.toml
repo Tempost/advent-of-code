@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = [ "2021" ]
+members = [ "puzzle-input", "aoc-2021", "aoc-2022" ]
 
 [profile.dev]
 opt-level = 1

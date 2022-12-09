@@ -1,5 +1,5 @@
 use anyhow::Result;
-use aoc_2022::parser::{crates, Move};
+use aoc_2022::parser_d5::{crates, Move};
 use puzzle_input::get_puzzle;
 
 fn part_one(input: &str) -> String {

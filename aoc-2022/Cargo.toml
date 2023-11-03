@@ -7,6 +7,6 @@ edition = "2021"
 
 [dependencies]
 anyhow = "1.0.66"
-itertools = "0.10.5"
-nom = "7.1.1"
+itertools = "0.11.0"
+nom = "7.1.3"
 puzzle-input = { path = "../puzzle-input" }

@@ -1,6 +1,6 @@
 use anyhow::Result;
 use reqwest::{blocking::Client, cookie::Jar, Url};
-use std::{fs, io::Read, io::Write, sync::Arc, time::Duration, env};
+use std::{env, fs, io::Read, io::Write, sync::Arc, time::Duration};
 
 pub fn get_puzzle(year: i32, day: i32) -> Result<String> {
     let dir = env::current_dir().unwrap();

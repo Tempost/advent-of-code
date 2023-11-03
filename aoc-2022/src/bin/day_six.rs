@@ -1,4 +1,4 @@
-use std::{collections::HashSet, iter::Enumerate, slice::Windows, str::Chars};
+use std::{collections::HashSet, str::Chars};
 
 use anyhow::Result;
 use puzzle_input::get_puzzle;

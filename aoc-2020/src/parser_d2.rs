@@ -7,9 +7,9 @@ use nom::{
 
 #[derive(Debug)]
 pub struct Policy {
-    pub min: usize,
-    pub max: usize,
-    pub requirement: char,
+    pub req_one: usize,
+    pub req_two: usize,
+    pub req_three: char,
 }
 
 #[derive(Debug)]
@@ -22,16 +22,16 @@ pub struct PasswordRecord<'a> {
 // After, parse up to the character requirment and end at :
 // Should return a full password policy
 pub fn parse_line(input: &str) -> IResult<&str, PasswordRecord> {
-    let (input, min) = complete::u32(input)?;
+    let (input, req_one) = complete::u32(input)?;
 
     // consume '-' from input
     let (input, _) = tag("-")(input)?;
 
-    let (input, max) = complete::u32(input)?;
+    let (input, req_two) = complete::u32(input)?;
 
     let (input, _) = tag(" ")(input)?;
 
-    let (input, requirement) = take_till(|c| c == ':')(input)?;
+    let (input, req_three) = take_till(|c| c == ':')(input)?;
 
     //consume ': and space'
     let (input, _) = tag(": ")(input)?;
@@ -43,9 +43,9 @@ pub fn parse_line(input: &str) -> IResult<&str, PasswordRecord> {
         PasswordRecord {
             password,
             policy: Policy {
-                min: usize::try_from(min).unwrap(),
-                max: usize::try_from(max).unwrap(),
-                requirement: requirement.chars().next().unwrap(),
+                req_one: usize::try_from(req_one).unwrap(),
+                req_two: usize::try_from(req_two).unwrap(),
+                req_three: req_three.chars().next().unwrap(),
             },
         },
     ))

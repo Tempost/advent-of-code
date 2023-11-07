@@ -1,8 +1,21 @@
 use anyhow::Result;
 use puzzle_input::get_puzzle;
 
-const X_MOV: usize = 3;
-const Y_MOV: usize = 1;
+fn solve(map: &Vec<Vec<char>>, slope: (usize, usize)) -> Result<i32> {
+    let mut x_pos = 0;
+    let mut y_pos = 0;
+    let mut num_of_trees = 0;
+    while y_pos < map.len() {
+        if map[y_pos][x_pos] == '#' {
+            num_of_trees += 1;
+        }
+
+        x_pos = (x_pos + slope.0) % map[0].len();
+        y_pos += slope.1;
+    }
+
+    Ok(num_of_trees)
+}
 
 /*
 * Compute size of matrix, rows * cols
@@ -19,28 +32,17 @@ fn main() -> Result<()> {
         .map(|line| line.chars().collect())
         .collect::<Vec<Vec<char>>>();
 
-    let x = map[0].len();
-    let y = map.len();
+    let trees = solve(&map, (3, 1));
+    println!("Hit this many trees in part one: {}", trees.unwrap());
 
-    println!("{},{}", x, y);
+    let slopes = [(1, 1), (3, 1), (5, 1), (7, 1), (1, 2)];
 
-    let map_size = y * x;
-    let mut x_pos;
-    let mut y_pos;
-    for mut idx in 0..map_size {
-        if idx != 0 {
-            idx += (idx + 3) * (x)
-        }
+    let trees_on_slopes: i32 = slopes
+        .iter()
+        .map(|slope| solve(&map, *slope).unwrap())
+        .product();
 
-        x_pos = idx / x;
-        y_pos = idx % x;
-
-        let character = map[x_pos][y_pos];
-        if (character == '#') {
-            println!("Current 2d array index ({},{})", x_pos, y_pos);
-        }
-    }
-    println!("rows: {}, cols: {}\nWorld map size: {}", x, y, x * y);
+    println!("Hit this many trees on all slopes: {}", trees_on_slopes);
 
     Ok(())
 }
@@ -50,8 +52,38 @@ mod test {
     use super::*;
 
     #[test]
-    fn test_part_one() {}
+    fn test_part_one() {
+        let puzzle = String::from(
+            "..##.......\n#...#...#..\n.#....#..#.\n..#.#...#.#\n.#...##..#.\n..#.##.....\n.#.#.#....#\n.#........#\n#.##...#...\n#...##....#\n.#..#...#.#",
+        );
+
+        let map = puzzle
+            .lines()
+            .map(|line| line.chars().collect())
+            .collect::<Vec<Vec<char>>>();
+
+        let trees = solve(&map, (3, 1));
+        assert_eq!(trees.unwrap(), 7);
+    }
 
     #[test]
-    fn test_part_two() {}
+    fn test_part_two() {
+        let puzzle = String::from(
+            "..##.......\n#...#...#..\n.#....#..#.\n..#.#...#.#\n.#...##..#.\n..#.##.....\n.#.#.#....#\n.#........#\n#.##...#...\n#...##....#\n.#..#...#.#",
+        );
+
+        let map = puzzle
+            .lines()
+            .map(|line| line.chars().collect())
+            .collect::<Vec<Vec<char>>>();
+
+        let slopes = [(1, 1), (3, 1), (5, 1), (7, 1), (1, 2)];
+
+        let trees_on_slopes: i32 = slopes
+            .iter()
+            .map(|slope| solve(&map, *slope).unwrap())
+            .product();
+
+        assert_eq!(trees_on_slopes, 336);
+    }
 }

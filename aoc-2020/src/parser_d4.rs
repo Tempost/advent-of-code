@@ -1,11 +1,4 @@
-/*
-*
-* Parse up to white space(" " or '\n') -> field
-* If double whitespace then previous list of fields is a password
-*
-*/
-
-use std::{collections::HashMap, str::FromStr};
+use std::collections::HashMap;
 
 use nom::{
     branch::alt,
@@ -17,37 +10,7 @@ use nom::{
     IResult,
 };
 
-type Passport<'a> = HashMap<&'a str, &'a str>;
-
-#[derive(Debug, Clone, Copy)]
-pub enum PassportField {
-    ECL,
-    PID,
-    EYR,
-    HCL,
-    BYR,
-    IYR,
-    CID,
-    HGT,
-}
-
-impl FromStr for PassportField {
-    type Err = ();
-
-    fn from_str(value: &str) -> Result<Self, Self::Err> {
-        match value {
-            "ecl" => Ok(Self::ECL),
-            "pid" => Ok(Self::PID),
-            "eyr" => Ok(Self::EYR),
-            "hcl" => Ok(Self::HCL),
-            "byr" => Ok(Self::BYR),
-            "iyr" => Ok(Self::IYR),
-            "cid" => Ok(Self::CID),
-            "hgt" => Ok(Self::HGT),
-            _ => Err(()),
-        }
-    }
-}
+pub type Passport<'a> = HashMap<&'a str, &'a str>;
 
 fn whitespace(input: &str) -> IResult<&str, &str> {
     is_a(" \n")(input)

@@ -1,33 +1,89 @@
+use std::collections::HashMap;
+
 use anyhow::Result;
-use aoc_2020::parser_d4::parse_passports;
+use aoc_2020::parser_d4::{parse_passports, Passport};
+use once_cell::sync::Lazy;
 use puzzle_input::get_puzzle;
+use regex::Regex;
 
-fn part_one_solve(input: &str) -> Result<i32> {
-    let (_, passports) = parse_passports(input).unwrap();
+const VALID_FILED: [&str; 7] = ["ecl", "pid", "eyr", "hcl", "byr", "iyr", "hgt"];
+const VALID_ECL: [&str; 7] = ["amb", "blu", "brn", "gry", "grn", "hzl", "oth"];
 
-    let mut counter = 0;
-    let valid_field = ["ecl", "pid", "eyr", "hcl", "byr", "iyr", "hgt"];
-    for passport in passports.iter() {
-        let num_fields = passport
-            .keys()
-            .filter(|field| valid_field.contains(field))
-            .count();
-        if num_fields == valid_field.len() {
-            counter += 1;
-        }
-    }
-
-    Ok(counter)
+fn valid_fields<'a>(passports: &'a [Passport<'a>]) -> Vec<&'a HashMap<&'a str, &'a str>> {
+    passports
+        .iter()
+        .filter(|passport| {
+            passport
+                .keys()
+                .filter(|field| VALID_FILED.contains(field))
+                .count()
+                == VALID_FILED.len()
+        })
+        .collect()
 }
 
-fn part_two_solve(input: &str) -> Result<i32> {
+fn validate_year(year: &str, from: i32, to: i32) -> bool {
+    static RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"[0-9]{4}").unwrap());
+    if !RE.is_match(year) {
+        return false;
+    }
+
+    let i32_year: i32 = year.parse().unwrap();
+
+    (from..=to).contains(&i32_year)
+}
+
+fn valid_value<'a>(entry: (&&'a str, &&'a str)) -> bool {
+    match *entry.0 {
+        "ecl" => VALID_ECL.contains(entry.1),
+        "pid" => {
+            static RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"[0-9]{3}").unwrap());
+            RE.is_match(entry.1)
+        }
+        "eyr" => validate_year(entry.1, 2020, 2030),
+        "hcl" => {
+            static RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"#[0-9a-f]{6}").unwrap());
+            RE.is_match(entry.1)
+        }
+        "byr" => validate_year(entry.1, 1920, 2002),
+        "iyr" => validate_year(entry.1, 2010, 2020),
+        "hgt" => {
+            static RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"[0-9a-f]*[ci][mn]$").unwrap());
+            if !RE.is_match(entry.1) {
+                return false;
+            }
+
+            let (height, unit) = entry.1.split_at(entry.1.len() - 2);
+            if unit == "in" {
+                (59..=76).contains(&height.parse::<i32>().unwrap())
+            } else {
+                (150..=193).contains(&height.parse::<i32>().unwrap())
+            }
+        }
+        "cid" => true,
+        _ => false,
+    }
+}
+
+fn part_one_solve(input: &str) -> Result<usize> {
     let (_, passports) = parse_passports(input).unwrap();
+    Ok(valid_fields(&passports).len())
+}
+
+fn part_two_solve(input: &str) -> Result<usize> {
+    let (_, passports) = parse_passports(input).unwrap();
+
+    Ok(valid_fields(&passports)
+        .iter()
+        .filter(|passport| passport.iter().filter(|entry| !valid_value(*entry)).count() != 0)
+        .count())
 }
 
 fn main() -> Result<()> {
     let puzzle = get_puzzle(2020, 4)?;
     let part_one = part_one_solve(&puzzle)?;
     println!("Part One: {part_one}");
+
     let part_two = part_two_solve(&puzzle)?;
     println!("Part Two: {part_two}");
 
@@ -45,6 +101,7 @@ mod test {
         assert_eq!(part_one_solve(&puzzle).unwrap(), 2);
     }
 
+    #[test]
     fn test_part_two() {
         let invalid = String::from("eyr:1972 cid:100\nhcl:#18171d ecl:amb hgt:170 pid:186cm iyr:2018 byr:1926\n\niyr:2019\nhcl:#602927 eyr:1967 hgt:170cm\necl:grn pid:012533040 byr:1946\n\nhcl:dab227 iyr:2012\necl:brn hgt:182cm pid:021572410 eyr:2020 byr:1992 cid:277\n\nhgt:59cm ecl:zzz\neyr:2038 hcl:74454a iyr:2023\npid:3556412378 byr:2007");
 

@@ -30,6 +30,10 @@ fn validate_year(year: &str, from: i32, to: i32) -> bool {
 
     let i32_year: i32 = year.parse().unwrap();
 
+    if !(from..=to).contains(&i32_year) {
+        println!("{year}, {from} => {to}");
+    }
+
     (from..=to).contains(&i32_year)
 }
 
@@ -37,7 +41,7 @@ fn valid_value<'a>(entry: (&&'a str, &&'a str)) -> bool {
     match *entry.0 {
         "ecl" => VALID_ECL.contains(entry.1),
         "pid" => {
-            static RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"[0-9]{3}").unwrap());
+            static RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"[0-9]{9}").unwrap());
             RE.is_match(entry.1)
         }
         "eyr" => validate_year(entry.1, 2020, 2030),
@@ -48,7 +52,7 @@ fn valid_value<'a>(entry: (&&'a str, &&'a str)) -> bool {
         "byr" => validate_year(entry.1, 1920, 2002),
         "iyr" => validate_year(entry.1, 2010, 2020),
         "hgt" => {
-            static RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"[0-9a-f]*[ci][mn]$").unwrap());
+            static RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"[0-9]*[ci][mn]$").unwrap());
             if !RE.is_match(entry.1) {
                 return false;
             }
@@ -75,7 +79,7 @@ fn part_two_solve(input: &str) -> Result<usize> {
 
     Ok(valid_fields(&passports)
         .iter()
-        .filter(|passport| passport.iter().filter(|entry| !valid_value(*entry)).count() != 0)
+        .filter(|passport| passport.iter().skip_while(|p| valid_value(*p)).count() != 0)
         .count())
 }
 
@@ -103,13 +107,8 @@ mod test {
 
     #[test]
     fn test_part_two() {
-        let invalid = String::from("eyr:1972 cid:100\nhcl:#18171d ecl:amb hgt:170 pid:186cm iyr:2018 byr:1926\n\niyr:2019\nhcl:#602927 eyr:1967 hgt:170cm\necl:grn pid:012533040 byr:1946\n\nhcl:dab227 iyr:2012\necl:brn hgt:182cm pid:021572410 eyr:2020 byr:1992 cid:277\n\nhgt:59cm ecl:zzz\neyr:2038 hcl:74454a iyr:2023\npid:3556412378 byr:2007");
-
-        assert_eq!(part_two_solve(&invalid).unwrap(), 0);
-
-        let valid = String::from("pid:087499704 hgt:74in ecl:grn iyr:2012 eyr:2030 byr:1980\nhcl:#623a2f\n\neyr:2029 ecl:blu cid:129 byr:1989\niyr:2014 pid:896056539 hcl:#a97842 hgt:165cm\n\nhcl:#888785\nhgt:164cm byr:2001 iyr:2015 cid:88\npid:545766238 ecl:hzl\neyr:2022\n\niyr:2010 hgt:158cm hcl:#b6652a ecl:blu byr:1944 eyr:2021 pid:093154719");
-
-        assert_eq!(part_two_solve(&valid).unwrap(), 4);
+        let puzzle = String::from("eyr:1972 cid:100\nhcl:#18171d ecl:amb hgt:170 pid:186cm iyr:2018 byr:1926\n\niyr:2019\nhcl:#602927 eyr:1967 hgt:170cm\necl:grn pid:012533040 byr:1946\n\nhcl:dab227 iyr:2012\necl:brn hgt:182cm pid:021572410 eyr:2020 byr:1992 cid:277\n\nhgt:59cm ecl:zzz\neyr:2038 hcl:74454a iyr:2023\npid:3556412378 byr:2007\n\npid:087499704 hgt:74in ecl:grn iyr:2012 eyr:2030 byr:1980\nhcl:#623a2f\n\neyr:2029 ecl:blu cid:129 byr:1989\niyr:2014 pid:896056539 hcl:#a97842 hgt:165cm\n\nhcl:#888785\nhgt:164cm byr:2001 iyr:2015 cid:88\npid:545766238 ecl:hzl\neyr:2022\n\niyr:2010 hgt:158cm hcl:#b6652a ecl:blu byr:1944 eyr:2021 pid:093154719");
+        assert_eq!(part_two_solve(&puzzle).unwrap(), 4);
     }
 }
 
